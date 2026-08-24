@@ -1,0 +1,2478 @@
+{
+  "uid": "dynamic-portal-ui-test",
+  "title": "portal-ui (Namespace: 159) - Health Overview",
+  "tags": [
+    "mcp-generated",
+    "portal-ui"
+  ],
+  "schemaVersion": 39,
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "text": "159",
+          "value": "159"
+        },
+        "description": "Autodiscovered Service Namespace / Module ID for the repository.",
+        "hide": 2,
+        "label": "Module ID",
+        "name": "serviceNamespace",
+        "query": "159",
+        "skipUrlSync": true,
+        "type": "constant"
+      },
+      {
+        "current": {
+          "text": "portal-ui",
+          "value": "portal-ui"
+        },
+        "datasource": {
+          "type": "grafana-opensearch-datasource",
+          "uid": "astrolabe-opensearch-traces-test"
+        },
+        "definition": "{\"find\": \"terms\", \"field\": \"serviceName\", \"size\": 1000, \"query\": \"resource.attributes.service@namespace:$serviceNamespace\"}",
+        "description": "Service names matching the namespace",
+        "allValue": "*",
+        "includeAll": true,
+        "label": "Service Name",
+        "name": "serviceName",
+        "options": [],
+        "query": "{\"find\": \"terms\", \"field\": \"serviceName\", \"size\": 1000, \"query\": \"resource.attributes.service@namespace:$serviceNamespace\"}",
+        "refresh": 1,
+        "type": "query"
+      },
+      {
+        "allowCustomValue": false,
+        "current": {
+          "text": "TEST",
+          "value": "TEST"
+        },
+        "datasource": {
+          "type": "grafana-opensearch-datasource",
+          "uid": "astrolabe-opensearch-traces-test"
+        },
+        "definition": "{\"find\": \"terms\", \"field\": \"resource.attributes.deployment@environment\", \"size\": 1000, \"query\": \"resource.attributes.service@namespace:$serviceNamespace\"}",
+        "allValue": "*",
+        "includeAll": true,
+        "label": "Environment",
+        "name": "environment",
+        "options": [],
+        "query": "{\"find\": \"terms\", \"field\": \"resource.attributes.deployment@environment\", \"size\": 1000, \"query\": \"resource.attributes.service@namespace:$serviceNamespace\"}",
+        "refresh": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Early Warning System",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": 2,
+      "title": "Error Rate Above Your Slo Threshold",
+      "description": "Tracks the ratio of failed HTTP requests/spans (5xx) against total request volume for portal-ui. When this crosses the SLO error budget, real customers are seeing broken pages or failed actions. Warning >1%, Critical >5%. Drill down: click through to trace search filtered by service=portal-ui, environment=$environment, status_code>=500 to inspect failing transactions.\n\n**Operational Intent:** How will operators detect a portal-ui outage or degradation quickly?\n**How to interpret:** An elevation in errors directly impacts SLA/SLO metrics. Filter by route or trace ID to isolate root cause exceptions.\n\n*Signal Type:* `TRACES` | *Query Filter:* `span.attributes.http@status_code:[500 TO 599]` | *Env Filter:* `$environment`",
+      "type": "stat",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 1
+      },
+      "datasource": {
+        "type": "grafana-opensearch-datasource",
+        "uid": "astrolabe-opensearch-traces-test"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "lucene",
+          "luceneQueryType": "Logs",
+          "query": "serviceName:$serviceName AND resource.attributes.service@namespace:$serviceNamespace AND resource.attributes.deployment@environment:$environment AND (span.attributes.http@status_code:[500 TO 599])",
+          "timeField": "startTime",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "count",
+              "field": ""
+            }
+          ],
+          "bucketAggs": [
+            {
+              "type": "date_histogram",
+              "id": "3",
+              "field": "startTime",
+              "settings": {
+                "interval": "auto",
+                "min_doc_count": "0"
+              }
+            }
+          ],
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "dark-orange",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "links": [
+        {
+          "title": "Open Trace Drilldown",
+          "url": "/explore?left=%7B%22datasource%22%3A%22astrolabe-opensearch-traces-test%22%2C%22queries%22%3A%5B%7B%22queryType%22%3A%22lucene%22%2C%22luceneQueryType%22%3A%22Logs%22%2C%22query%22%3A%22serviceName%3Aportal-ui%20AND%20M9%20AND%20resource.attributes.deployment%40environment%3Atest%20AND%20%28span.attributes.http%40status_code%3A%5B500%20TO%20599%5D%29%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D",
+          "targetBlank": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "P95 Latency Above The User-visible Limit",
+      "description": "Measures the 95th percentile duration of portal-ui requests/spans. 95% of users experience latency at or below this line. Crossing 500ms starts to feel sluggish; crossing 2000ms drives abandonment. Drill down: jump to trace search scoped to the same route/service to find the slowest spans and their downstream calls.\n\n**Operational Intent:** How will operators detect a portal-ui outage or degradation quickly?\n**How to interpret:** Spikes indicate downstream slowness, lock contention, or thread starvation. Check p95/p99 tails to identify impacted endpoints.\n\n*Signal Type:* `TRACES` | *Query Filter:* `*` | *Env Filter:* `$environment`",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 1
+      },
+      "datasource": {
+        "type": "grafana-opensearch-datasource",
+        "uid": "astrolabe-opensearch-traces-test"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "lucene",
+          "luceneQueryType": "Logs",
+          "query": "serviceName:$serviceName AND resource.attributes.service@namespace:$serviceNamespace AND resource.attributes.deployment@environment:$environment AND (_exists_:durationInNanos)",
+          "timeField": "startTime",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "percentiles",
+              "field": "durationInNanos",
+              "settings": {
+                "percents": [
+                  "95"
+                ]
+              }
+            }
+          ],
+          "bucketAggs": [
+            {
+              "type": "terms",
+              "id": "span.attributes.http@url",
+              "field": "span.attributes.http@url",
+              "settings": {
+                "size": "10",
+                "order": "desc",
+                "orderBy": "_count"
+              }
+            },
+            {
+              "type": "date_histogram",
+              "id": "4",
+              "field": "startTime",
+              "settings": {
+                "interval": "auto",
+                "min_doc_count": "0"
+              }
+            }
+          ],
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ns",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 500000000
+              },
+              {
+                "color": "red",
+                "value": 2000000000
+              }
+            ]
+          },
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*GET.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*POST.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*PUT.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*DELETE.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*PATCH.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*200.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*201.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*302.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "super-light-blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*40[0-9].*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*50[0-9].*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "links": [
+        {
+          "title": "Open Trace Drilldown",
+          "url": "/explore?left=%7B%22datasource%22%3A%22astrolabe-opensearch-traces-test%22%2C%22queries%22%3A%5B%7B%22queryType%22%3A%22lucene%22%2C%22luceneQueryType%22%3A%22Logs%22%2C%22query%22%3A%22serviceName%3Aportal-ui%20AND%20M9%20AND%20resource.attributes.deployment%40environment%3Atest%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D",
+          "targetBlank": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "No Telemetry Received \u2014 Catches Silent Death",
+      "description": "Tracks the rate of incoming metric/span data points for portal-ui per time bucket. A flat-lined or zero series for more than 2 minutes likely means the app crashed, froze, or lost connectivity and stopped reporting entirely. Treat any gap as critical even if no explicit error was logged.\n\n**Operational Intent:** How will operators detect a portal-ui outage or degradation quickly?\n\n*Signal Type:* `METRICS` | *Query Filter:* `*` | *Env Filter:* `$environment`",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      },
+      "datasource": {
+        "type": "grafana-opensearch-datasource",
+        "uid": "astrolabe-opensearch-metrics-test"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "lucene",
+          "luceneQueryType": "Metric",
+          "query": "serviceName:$serviceName AND resource.attributes.service@namespace:$serviceNamespace AND resource.attributes.deployment@environment:$environment",
+          "timeField": "startTime",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "count"
+            }
+          ],
+          "bucketAggs": [
+            {
+              "type": "date_histogram",
+              "id": "3",
+              "field": "startTime",
+              "settings": {
+                "interval": "auto",
+                "min_doc_count": "0"
+              }
+            }
+          ],
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          },
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*GET.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*POST.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*PUT.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*DELETE.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*PATCH.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*200.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*201.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*302.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "super-light-blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*40[0-9].*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*50[0-9].*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "links": [
+        {
+          "title": "Open Trace Drilldown",
+          "url": "/explore?left=%7B%22datasource%22%3A%22astrolabe-opensearch-traces-test%22%2C%22queries%22%3A%5B%7B%22queryType%22%3A%22lucene%22%2C%22luceneQueryType%22%3A%22Logs%22%2C%22query%22%3A%22serviceName%3Aportal-ui%20AND%20M9%20AND%20resource.attributes.deployment%40environment%3Atest%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D",
+          "targetBlank": true
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Repo Scan Summary",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 17
+      }
+    },
+    {
+      "id": 6,
+      "title": "Repo Scan Findings",
+      "description": "Summarizes what was confirmed by scanning the central repository (portal-ui, Angular) and the raw OTel export, distinguishing confirmed telemetry from code-only instrumentation that isn't yet producing data.\n\n**Operational Intent:** What does the repository and telemetry scan tell us about what portal-ui is trying to accomplish, and where are the instrumentation gaps?\n\n*Signal Type:* `TRACES` | *Query Filter:* `*` | *Env Filter:* `$environment`",
+      "type": "text",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 18
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "- **Detected Service Namespace:** 159\n- **Discovered Frameworks:** Angular\n- **Business Logic Intent:** portal-ui is an Angular front-end that routes users across enterprise/branch selection screens, tracks navigation between routes, records component visit and click-through engagement, and instruments a user-login trace/journey flow.\n- **Available Telemetry Signals:** Metrics, Traces (no Logs observed in raw export, though a logger 'central-ui-logger' is present in the codebase)\n- **Observed Metrics:** component_visits_total, user_click_through_total\n- **Discovered Tracers:** user-login-tracer (spans: GET, click, documentFetch, documentLoad, resourceFetch, user-login-span)\n- **Discovered Loggers:** central-ui-logger (instrumented in code, but no log records found in the current raw data sample)\n- **Telemetry Coverage Status:** Partial \u2014 metrics and traces confirmed by raw data; logging instrumentation exists in source but is not yet flowing into the observability pipeline for this sample.",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Could Broken Pages Or Failed Actions Frustrate Portal-ui Users?",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 26
+      }
+    },
+    {
+      "id": 8,
+      "title": "Http Status Code Breakdown (all Codes)",
+      "description": "Shows the full distribution of HTTP status codes returned to portal-ui users, grouped first by method then status code, including successes. Watch for a rising share of 4xx/5xx codes, which signal broken pages, blocked actions, or failed auth. Never colored green for error codes so failures stand out.\n\n**Operational Intent:** What can break first, and how do operators detect failed page loads or actions quickly?\n\n*Signal Type:* `TRACES` | *Query Filter:* `*` | *Env Filter:* `$environment`",
+      "type": "piechart",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 27
+      },
+      "datasource": {
+        "type": "grafana-opensearch-datasource",
+        "uid": "astrolabe-opensearch-traces-test"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "lucene",
+          "luceneQueryType": "Logs",
+          "query": "serviceName:$serviceName AND resource.attributes.service@namespace:$serviceNamespace AND resource.attributes.deployment@environment:$environment",
+          "timeField": "startTime",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "count"
+            }
+          ],
+          "bucketAggs": [
+            {
+              "type": "terms",
+              "id": "2",
+              "field": "span.attributes.http@method",
+              "settings": {
+                "size": "5",
+                "order": "desc",
+                "orderBy": "1"
+              }
+            },
+            {
+              "type": "terms",
+              "id": "3",
+              "field": "span.attributes.http@status_code",
+              "settings": {
+                "size": "20",
+                "order": "desc",
+                "orderBy": "1"
+              }
+            }
+          ],
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "mappings": [],
+          "unit": "none"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*GET.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*POST.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*PUT.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*DELETE.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*PATCH.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*200.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*201.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*302.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "super-light-blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*40[0-9].*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*50[0-9].*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "displayLabels": [
+          "value",
+          "percent"
+        ],
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "pieType": "pie",
+        "reduceOptions": {
+          "calcs": [
+            "sum"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "transformations": [
+        {
+          "id": "rowsToFields",
+          "options": {
+            "mappings": [
+              {
+                "fieldName": "span.attributes.http@status_code",
+                "handlerKey": "field.name"
+              },
+              {
+                "fieldName": "Count",
+                "handlerKey": "field.value"
+              }
+            ]
+          }
+        }
+      ],
+      "links": [
+        {
+          "title": "Open Trace Drilldown",
+          "url": "/explore?left=%7B%22datasource%22%3A%22astrolabe-opensearch-traces-test%22%2C%22queries%22%3A%5B%7B%22queryType%22%3A%22lucene%22%2C%22luceneQueryType%22%3A%22Logs%22%2C%22query%22%3A%22serviceName%3Aportal-ui%20AND%20M9%20AND%20resource.attributes.deployment%40environment%3Atest%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D",
+          "targetBlank": true
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Recent Failed Requests",
+      "description": "Raw list of failed requests (4xx/5xx) by URL for portal-ui, used for rapid triage. Operators can identify which route or resource is failing most and pivot directly into trace search using the same URL/service/environment scope to inspect the failing spans.\n\n**Operational Intent:** What can break first, and how do operators detect failed page loads or actions quickly?\n**How to interpret:** An elevation in errors directly impacts SLA/SLO metrics. Filter by route or trace ID to isolate root cause exceptions.\n\n*Signal Type:* `TRACES` | *Query Filter:* `span.attributes.http@status_code:[400 TO 599]` | *Env Filter:* `$environment`",
+      "type": "logs",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 27
+      },
+      "datasource": {
+        "type": "grafana-opensearch-datasource",
+        "uid": "astrolabe-opensearch-traces-test"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "lucene",
+          "luceneQueryType": "Logs",
+          "query": "serviceName:$serviceName AND resource.attributes.service@namespace:$serviceNamespace AND resource.attributes.deployment@environment:$environment AND (span.attributes.http@status_code:[400 TO 599])",
+          "timeField": "startTime",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "logs"
+            }
+          ],
+          "bucketAggs": [
+            {
+              "field": "startTime",
+              "id": "2",
+              "settings": {
+                "interval": "auto"
+              },
+              "type": "date_histogram"
+            }
+          ],
+          "format": "logs"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showLabels": false,
+        "wrapLogMessage": true,
+        "enableLogDetails": true,
+        "showTime": true,
+        "sortOrder": "Descending"
+      },
+      "transformations": [],
+      "links": [
+        {
+          "title": "Open Trace Drilldown",
+          "url": "/explore?left=%7B%22datasource%22%3A%22astrolabe-opensearch-traces-test%22%2C%22queries%22%3A%5B%7B%22queryType%22%3A%22lucene%22%2C%22luceneQueryType%22%3A%22Logs%22%2C%22query%22%3A%22serviceName%3Aportal-ui%20AND%20M9%20AND%20resource.attributes.deployment%40environment%3Atest%20AND%20%28span.attributes.http%40status_code%3A%5B400%20TO%20599%5D%29%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D",
+          "targetBlank": true
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Could Slow Route Navigation Make The Portal Feel Frozen To Users?",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 35
+      }
+    },
+    {
+      "id": 11,
+      "title": "Navigation Duration Trend",
+      "description": "Trends navigation duration (ms) between Angular routes over time. Rising durations mean route transitions/hydration are slowing down, which feels like the app is frozen. Baseline this trend and drill into the destination route with the largest deviation.\n\n**Operational Intent:** What telemetry proves that route navigation performance is degrading for real users?\n\n*Signal Type:* `METRICS` | *Query Filter:* `_exists_:metric.attributes.navigation@duration_ms` | *Env Filter:* `$environment`",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 36
+      },
+      "datasource": {
+        "type": "grafana-opensearch-datasource",
+        "uid": "astrolabe-opensearch-metrics-test"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "lucene",
+          "luceneQueryType": "Metric",
+          "query": "serviceName:$serviceName AND resource.attributes.service@namespace:$serviceNamespace AND resource.attributes.deployment@environment:$environment AND (_exists_:metric.attributes.navigation@duration_ms)",
+          "timeField": "startTime",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "percentiles",
+              "field": "value",
+              "settings": {
+                "percents": [
+                  "50",
+                  "90",
+                  "95",
+                  "99"
+                ]
+              }
+            }
+          ],
+          "bucketAggs": [
+            {
+              "type": "terms",
+              "id": "metric.attributes.route@path",
+              "field": "metric.attributes.route@path",
+              "settings": {
+                "size": "10",
+                "order": "desc",
+                "orderBy": "_count"
+              }
+            },
+            {
+              "type": "date_histogram",
+              "id": "4",
+              "field": "startTime",
+              "settings": {
+                "interval": "auto",
+                "min_doc_count": "0"
+              }
+            }
+          ],
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*GET.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*POST.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*PUT.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*DELETE.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*PATCH.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*200.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*201.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*302.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "super-light-blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*40[0-9].*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*50[0-9].*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "links": [
+        {
+          "title": "Open Trace Drilldown",
+          "url": "/explore?left=%7B%22datasource%22%3A%22astrolabe-opensearch-traces-test%22%2C%22queries%22%3A%5B%7B%22queryType%22%3A%22lucene%22%2C%22luceneQueryType%22%3A%22Logs%22%2C%22query%22%3A%22serviceName%3Aportal-ui%20AND%20M9%20AND%20resource.attributes.deployment%40environment%3Atest%20AND%20%28_exists_%3Aspan.attributes.navigation%40duration_ms%29%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D",
+          "targetBlank": true
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Slowest Routes By Navigation Time",
+      "description": "Ranks routes by navigation duration to surface the worst-performing pages first. Operators should investigate the top routes for large payloads, slow API dependencies, or unoptimized component rendering.\n\n**Operational Intent:** What telemetry proves that route navigation performance is degrading for real users?\n**How to interpret:** Spikes indicate downstream slowness, lock contention, or thread starvation. Check p95/p99 tails to identify impacted endpoints.\n\n*Signal Type:* `METRICS` | *Query Filter:* `_exists_:metric.attributes.navigation@duration_ms` | *Env Filter:* `$environment`",
+      "type": "barchart",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 36
+      },
+      "datasource": {
+        "type": "grafana-opensearch-datasource",
+        "uid": "astrolabe-opensearch-metrics-test"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "lucene",
+          "luceneQueryType": "Metric",
+          "query": "serviceName:$serviceName AND resource.attributes.service@namespace:$serviceNamespace AND resource.attributes.deployment@environment:$environment AND (_exists_:metric.attributes.navigation@duration_ms)",
+          "timeField": "startTime",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "count"
+            }
+          ],
+          "bucketAggs": [
+            {
+              "type": "terms",
+              "id": "metric.attributes.route@path",
+              "field": "metric.attributes.route@path",
+              "settings": {
+                "size": "10",
+                "order": "desc",
+                "orderBy": "1"
+              }
+            }
+          ],
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*GET.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*POST.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*PUT.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*DELETE.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*PATCH.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*200.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*201.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*302.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "super-light-blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*40[0-9].*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*50[0-9].*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "auto",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "links": [
+        {
+          "title": "Open Trace Drilldown",
+          "url": "/explore?left=%7B%22datasource%22%3A%22astrolabe-opensearch-traces-test%22%2C%22queries%22%3A%5B%7B%22queryType%22%3A%22lucene%22%2C%22luceneQueryType%22%3A%22Logs%22%2C%22query%22%3A%22serviceName%3Aportal-ui%20AND%20M9%20AND%20resource.attributes.deployment%40environment%3Atest%20AND%20%28_exists_%3Aspan.attributes.navigation%40duration_ms%29%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D",
+          "targetBlank": true
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Could Failing Api Or Resource Calls Stall The Interface For Users?",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 44
+      }
+    },
+    {
+      "id": 14,
+      "title": "Api/resource Call Volume By Type",
+      "description": "Counts spans by type (GET, documentFetch, documentLoad, resourceFetch, click, user-login-span) to show call volume for each integration point. A sudden drop in one type may indicate a broken dependency; a spike may indicate retry storms.\n\n**Operational Intent:** What telemetry proves that downstream API/resource fetch failures are the root cause of a slow or broken UI?\n**How to interpret:** Shows throughput demand. Rapid drops indicate upstream outages; sharp spikes indicate unexpected traffic shifts.\n\n*Signal Type:* `TRACES` | *Query Filter:* `*` | *Env Filter:* `$environment`",
+      "type": "barchart",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 45
+      },
+      "datasource": {
+        "type": "grafana-opensearch-datasource",
+        "uid": "astrolabe-opensearch-traces-test"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "lucene",
+          "luceneQueryType": "Logs",
+          "query": "serviceName:$serviceName AND resource.attributes.service@namespace:$serviceNamespace AND resource.attributes.deployment@environment:$environment",
+          "timeField": "startTime",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "count"
+            }
+          ],
+          "bucketAggs": [
+            {
+              "type": "terms",
+              "id": "name",
+              "field": "name",
+              "settings": {
+                "size": "10",
+                "order": "desc",
+                "orderBy": "1"
+              }
+            }
+          ],
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*GET.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*POST.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*PUT.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*DELETE.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*PATCH.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*200.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*201.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*302.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "super-light-blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*40[0-9].*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*50[0-9].*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "auto",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "links": [
+        {
+          "title": "Open Trace Drilldown",
+          "url": "/explore?left=%7B%22datasource%22%3A%22astrolabe-opensearch-traces-test%22%2C%22queries%22%3A%5B%7B%22queryType%22%3A%22lucene%22%2C%22luceneQueryType%22%3A%22Logs%22%2C%22query%22%3A%22serviceName%3Aportal-ui%20AND%20M9%20AND%20resource.attributes.deployment%40environment%3Atest%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D",
+          "targetBlank": true
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Failed Resource/api Calls",
+      "description": "Raw list of failing downstream resource/API calls by URL, letting operators quickly confirm whether a slow-UI incident is caused by a specific failing dependency, then drill into trace search for that URL to see the full span chain.\n\n**Operational Intent:** What telemetry proves that downstream API/resource fetch failures are the root cause of a slow or broken UI?\n**How to interpret:** An elevation in errors directly impacts SLA/SLO metrics. Filter by route or trace ID to isolate root cause exceptions.\n\n*Signal Type:* `TRACES` | *Query Filter:* `span.attributes.http@status_code:[400 TO 599]` | *Env Filter:* `$environment`",
+      "type": "logs",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 45
+      },
+      "datasource": {
+        "type": "grafana-opensearch-datasource",
+        "uid": "astrolabe-opensearch-traces-test"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "lucene",
+          "luceneQueryType": "Logs",
+          "query": "serviceName:$serviceName AND resource.attributes.service@namespace:$serviceNamespace AND resource.attributes.deployment@environment:$environment AND (span.attributes.http@status_code:[400 TO 599])",
+          "timeField": "startTime",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "logs"
+            }
+          ],
+          "bucketAggs": [
+            {
+              "field": "startTime",
+              "id": "2",
+              "settings": {
+                "interval": "auto"
+              },
+              "type": "date_histogram"
+            }
+          ],
+          "format": "logs"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showLabels": false,
+        "wrapLogMessage": true,
+        "enableLogDetails": true,
+        "showTime": true,
+        "sortOrder": "Descending"
+      },
+      "transformations": [],
+      "links": [
+        {
+          "title": "Open Trace Drilldown",
+          "url": "/explore?left=%7B%22datasource%22%3A%22astrolabe-opensearch-traces-test%22%2C%22queries%22%3A%5B%7B%22queryType%22%3A%22lucene%22%2C%22luceneQueryType%22%3A%22Logs%22%2C%22query%22%3A%22serviceName%3Aportal-ui%20AND%20M9%20AND%20resource.attributes.deployment%40environment%3Atest%20AND%20%28span.attributes.http%40status_code%3A%5B400%20TO%20599%5D%29%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D",
+          "targetBlank": true
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Are We Capturing Enough Engagement Data To Guide Product Delivery Decisions?",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 53
+      }
+    },
+    {
+      "id": 17,
+      "title": "Component Visits Volume",
+      "description": "Counts visits per component to establish a usage baseline. A sudden drop for a component may indicate a broken route or navigation regression rather than a genuine usage decline; a spike may indicate a UX change driving unexpected traffic.\n\n**Operational Intent:** What is missing, and what telemetry helps baseline product usage so regressions in engagement are caught quickly?\n**How to interpret:** Shows throughput demand. Rapid drops indicate upstream outages; sharp spikes indicate unexpected traffic shifts.\n\n*Signal Type:* `METRICS` | *Query Filter:* `component_visits_total` | *Env Filter:* `$environment`",
+      "type": "barchart",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 54
+      },
+      "datasource": {
+        "type": "grafana-opensearch-datasource",
+        "uid": "astrolabe-opensearch-metrics-test"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "lucene",
+          "luceneQueryType": "Metric",
+          "query": "serviceName:$serviceName AND resource.attributes.service@namespace:$serviceNamespace AND resource.attributes.deployment@environment:$environment AND (component_visits_total)",
+          "timeField": "startTime",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "count"
+            }
+          ],
+          "bucketAggs": [
+            {
+              "type": "terms",
+              "id": "metric.attributes.component@name",
+              "field": "metric.attributes.component@name",
+              "settings": {
+                "size": "10",
+                "order": "desc",
+                "orderBy": "1"
+              }
+            }
+          ],
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*GET.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*POST.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*PUT.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*DELETE.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*PATCH.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*200.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*201.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*302.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "super-light-blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*40[0-9].*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*50[0-9].*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "auto",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "links": [
+        {
+          "title": "Open Trace Drilldown",
+          "url": "/explore?left=%7B%22datasource%22%3A%22astrolabe-opensearch-traces-test%22%2C%22queries%22%3A%5B%7B%22queryType%22%3A%22lucene%22%2C%22luceneQueryType%22%3A%22Logs%22%2C%22query%22%3A%22serviceName%3Aportal-ui%20AND%20M9%20AND%20resource.attributes.deployment%40environment%3Atest%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D",
+          "targetBlank": true
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "User Click-through Trend",
+      "description": "Trends click-through engagement over time by click type. Used to baseline product delivery health; sustained drops can indicate broken interactive elements or a regression in a recent release, and should be correlated with the error-rate and navigation panels above.\n\n**Operational Intent:** What is missing, and what telemetry helps baseline product usage so regressions in engagement are caught quickly?\n\n*Signal Type:* `METRICS` | *Query Filter:* `user_click_through_total` | *Env Filter:* `$environment`",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 54
+      },
+      "datasource": {
+        "type": "grafana-opensearch-datasource",
+        "uid": "astrolabe-opensearch-metrics-test"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "lucene",
+          "luceneQueryType": "Metric",
+          "query": "serviceName:$serviceName AND resource.attributes.service@namespace:$serviceNamespace AND resource.attributes.deployment@environment:$environment AND (user_click_through_total)",
+          "timeField": "startTime",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "count"
+            }
+          ],
+          "bucketAggs": [
+            {
+              "type": "terms",
+              "id": "metric.attributes.click@type",
+              "field": "metric.attributes.click@type",
+              "settings": {
+                "size": "10",
+                "order": "desc",
+                "orderBy": "1"
+              }
+            },
+            {
+              "type": "date_histogram",
+              "id": "4",
+              "field": "startTime",
+              "settings": {
+                "interval": "auto",
+                "min_doc_count": "0"
+              }
+            }
+          ],
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*GET.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*POST.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*PUT.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*DELETE.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*PATCH.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*200.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*201.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*302.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "super-light-blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*40[0-9].*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*50[0-9].*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "links": [
+        {
+          "title": "Open Trace Drilldown",
+          "url": "/explore?left=%7B%22datasource%22%3A%22astrolabe-opensearch-traces-test%22%2C%22queries%22%3A%5B%7B%22queryType%22%3A%22lucene%22%2C%22luceneQueryType%22%3A%22Logs%22%2C%22query%22%3A%22serviceName%3Aportal-ui%20AND%20M9%20AND%20resource.attributes.deployment%40environment%3Atest%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D",
+          "targetBlank": true
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Can Operators Trace The End-to-end User Journey Through Portal-ui (service Map)?",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 62
+      }
+    },
+    {
+      "id": 20,
+      "title": "Navigation Flow From \u2192 To Route",
+      "description": "Raw from-route/to-route pairs showing how users move through portal-ui. Used to build a service/route map and identify unexpected navigation loops or dead ends that may indicate a broken flow. Observed Now: from/to route attributes are captured. Instrument Next: add explicit funnel-completion or drop-off events to fully quantify abandonment at each step.\n\n**Operational Intent:** What telemetry proves the diagnosis when users report getting stuck mid-journey, and what is missing to fully map the journey?\n\n*Signal Type:* `METRICS` | *Query Filter:* `*` | *Env Filter:* `$environment`",
+      "type": "table",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 63
+      },
+      "datasource": {
+        "type": "grafana-opensearch-datasource",
+        "uid": "astrolabe-opensearch-metrics-test"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "lucene",
+          "luceneQueryType": "Metric",
+          "query": "serviceName:$serviceName AND resource.attributes.service@namespace:$serviceNamespace AND resource.attributes.deployment@environment:$environment",
+          "timeField": "startTime",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "count"
+            }
+          ],
+          "bucketAggs": [
+            {
+              "type": "terms",
+              "id": "metric.attributes.navigation@from_route",
+              "field": "metric.attributes.navigation@from_route",
+              "settings": {
+                "size": "100",
+                "order": "desc",
+                "orderBy": "1"
+              }
+            },
+            {
+              "type": "terms",
+              "id": "metric.attributes.navigation@to_route",
+              "field": "metric.attributes.navigation@to_route",
+              "settings": {
+                "size": "100",
+                "order": "desc",
+                "orderBy": "1"
+              }
+            }
+          ],
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "transformations": [],
+      "links": [
+        {
+          "title": "Open Trace Drilldown",
+          "url": "/explore?left=%7B%22datasource%22%3A%22astrolabe-opensearch-traces-test%22%2C%22queries%22%3A%5B%7B%22queryType%22%3A%22lucene%22%2C%22luceneQueryType%22%3A%22Logs%22%2C%22query%22%3A%22serviceName%3Aportal-ui%20AND%20M9%20AND%20resource.attributes.deployment%40environment%3Atest%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D",
+          "targetBlank": true
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "User Journey Path Summary",
+      "description": "Aggregates the recorded journey path summaries per user session, giving operators a quick view of the most common (and least common/likely broken) paths through the portal. Instrument Next: correlate journey path with error-rate/status-code panels to identify which paths are most affected by failures.\n\n**Operational Intent:** What telemetry proves the diagnosis when users report getting stuck mid-journey, and what is missing to fully map the journey?\n\n*Signal Type:* `METRICS` | *Query Filter:* `*` | *Env Filter:* `$environment`",
+      "type": "table",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 63
+      },
+      "datasource": {
+        "type": "grafana-opensearch-datasource",
+        "uid": "astrolabe-opensearch-metrics-test"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "lucene",
+          "luceneQueryType": "Metric",
+          "query": "serviceName:$serviceName AND resource.attributes.service@namespace:$serviceNamespace AND resource.attributes.deployment@environment:$environment",
+          "timeField": "startTime",
+          "metrics": [
+            {
+              "id": "1",
+              "type": "count"
+            }
+          ],
+          "bucketAggs": [
+            {
+              "type": "terms",
+              "id": "metric.attributes.journey@path_summary",
+              "field": "metric.attributes.journey@path_summary",
+              "settings": {
+                "size": "100",
+                "order": "desc",
+                "orderBy": "1"
+              }
+            }
+          ],
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "transformations": [],
+      "links": [
+        {
+          "title": "Open Trace Drilldown",
+          "url": "/explore?left=%7B%22datasource%22%3A%22astrolabe-opensearch-traces-test%22%2C%22queries%22%3A%5B%7B%22queryType%22%3A%22lucene%22%2C%22luceneQueryType%22%3A%22Logs%22%2C%22query%22%3A%22serviceName%3Aportal-ui%20AND%20M9%20AND%20resource.attributes.deployment%40environment%3Atest%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D",
+          "targetBlank": true
+        }
+      ]
+    }
+  ]
+}
